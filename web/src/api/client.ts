@@ -1,6 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:4000'
+import { API_URL } from '../config/env'
 
-export class ApiError extends Error {
+class ApiError extends Error {
   constructor(
     public status: number,
     public code: string,
@@ -10,8 +10,17 @@ export class ApiError extends Error {
   }
 }
 
-export function getToken() {
+function getToken() {
   return localStorage.getItem('token')
+}
+
+// Requisição crua: prefixa a URL da API + /api e manda o token. Devolve a Response sem tratar o status.
+// O header vai sempre como `Bearer ${token}` (mesmo sem token), como faziam o upload e o download de anexo.
+export function apiRequest(path: string, init: RequestInit = {}): Promise<Response> {
+  return fetch(`${API_URL}/api${path}`, {
+    ...init,
+    headers: { ...(init.headers as Record<string, string>), Authorization: `Bearer ${getToken()}` },
+  })
 }
 
 export async function apiFetch<T>(path: string, options: RequestInit = {}): Promise<T> {
