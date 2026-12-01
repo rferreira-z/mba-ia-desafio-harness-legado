@@ -1,0 +1,2 @@
+const { env } = import.meta
+export const u = env.VITE_API_URL

@@ -1,0 +1,4 @@
+export default function Rotulo() {
+  const n: number = 'x'
+  return <span>{n}</span>
+}

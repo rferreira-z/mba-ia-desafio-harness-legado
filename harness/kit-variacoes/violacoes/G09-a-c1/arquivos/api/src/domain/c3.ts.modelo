@@ -1,0 +1,2 @@
+import type { c1 } from './c1'
+export const c3 = (): ReturnType<typeof c1> | void => undefined

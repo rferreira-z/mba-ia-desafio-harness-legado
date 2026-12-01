@@ -1,0 +1,2 @@
+import type { DomainErrorCode } from '../../../api/src/domain/errors'
+export type E = DomainErrorCode

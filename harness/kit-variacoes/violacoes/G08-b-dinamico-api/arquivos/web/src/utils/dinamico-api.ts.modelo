@@ -1,0 +1,1 @@
+export const carrega = () => import('../../../api/src/domain/ticket')

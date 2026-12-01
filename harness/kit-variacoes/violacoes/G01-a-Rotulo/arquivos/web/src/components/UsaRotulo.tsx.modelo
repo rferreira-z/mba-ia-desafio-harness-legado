@@ -1,0 +1,2 @@
+import Rotulo from './Rotulo'
+export const usa = Rotulo

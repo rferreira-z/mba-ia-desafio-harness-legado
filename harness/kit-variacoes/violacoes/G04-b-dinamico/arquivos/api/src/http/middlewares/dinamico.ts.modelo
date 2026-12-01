@@ -1,0 +1,4 @@
+export async function x() {
+  const m = await import('../../repositories/user-repository')
+  return m.userRepository
+}

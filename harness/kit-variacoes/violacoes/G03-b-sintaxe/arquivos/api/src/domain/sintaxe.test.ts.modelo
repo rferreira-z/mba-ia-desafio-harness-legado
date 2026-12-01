@@ -1,0 +1,2 @@
+import { it } from 'vitest'
+it('x', () => { throw new Error('boom') })

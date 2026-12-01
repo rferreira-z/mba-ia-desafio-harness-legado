@@ -1,0 +1,5 @@
+import type { User } from '@prisma/client'
+
+export function nomes(usuarios: User[]): string[] {
+  return usuarios.map((u) => u.name)
+}

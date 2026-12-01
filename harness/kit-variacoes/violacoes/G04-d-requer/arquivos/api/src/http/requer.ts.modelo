@@ -1,0 +1,3 @@
+// eslint-friendly require
+import repo = require('../repositories/reply-repository')
+export const r = repo

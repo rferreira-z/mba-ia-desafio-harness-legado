@@ -1,0 +1,2 @@
+const { env } = process
+export const modo = env.AI_MODE
