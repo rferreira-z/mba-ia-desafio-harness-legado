@@ -39,4 +39,48 @@ ferramentas. As únicas exceções são as que definem a regra (ex.: `api/src/co
 
 ## Regras próprias
 
-(seção completada na etapa das regras próprias)
+Três regras que saíram do que o Balcão já errou. Cada uma tem exemplos de violação versionados em
+`harness/kit-regras-proprias/violacoes/` (formato do kit-gates). Para aplicar todos, ou só os de uma regra:
+
+```bash
+bash harness/kit-regras-proprias/verificar.sh . "npm run gates"        # G11, G12 e G13
+bash harness/kit-regras-proprias/verificar.sh . "npm run gates" G12    # só a G12
+```
+
+O verificador planta cada exemplo, roda os gates, confere a linha `<ID> <arquivo>` e desfaz tudo
+(exige `git status` limpo). Para ver a falha "na mão", copie o `.modelo` para o caminho dele sem a extensão
+e rode `npm run gates` (ex.: `cp harness/kit-regras-proprias/violacoes/G12-a-prisma-client-no-worker/arquivos/api/src/jobs/limpeza.ts.modelo api/src/jobs/limpeza.ts`).
+
+### G11 — sem endereço fixo fora de `config/`
+
+**Motivação.** O Balcão "achava que era a única cópia no mundo": CORS preso em `http://localhost:5173`,
+URL da API repetida em três arquivos do front, anexos em `/tmp/balcao/uploads` (compartilhado por todas as
+cópias). Numa segunda worktree, o front conversava com a API da primeira e os anexos se misturavam.
+A regra barra literais com `localhost`, `127.0.0.1`, `0.0.0.0`, `[::1]`, qualquer `esquema://` e `/tmp` em
+`api/src/` e `web/src/`, exceto em `config/` (onde ficam os padrões). Exemplos: `G11-a` (URL do front num
+serviço), `G11-b` (pasta em `/tmp` no front).
+
+### G12 — `@prisma/client` só em `api/src/repositories/`
+
+**Motivação.** O worker criava o próprio `PrismaClient` com `process.env.DATABASE_URL` e falava direto com o
+banco, fora dos repositórios; a G4 só protege `http/`. Com um client por canto, a configuração de banco por
+cópia e as regras de acesso se espalham de novo. A regra vale para todo `api/src/` fora de `repositories/`,
+inclusive import só de tipo. Exemplos: `G12-a` (`new PrismaClient` num job), `G12-b` (tipo do Prisma num serviço).
+
+### G13 — no front, HTTP só em `web/src/api/client.ts`
+
+**Motivação.** O upload e o download de anexo faziam `fetch` por conta própria, cada um com a sua cópia da URL
+da API (e do fallback `localhost:4000`) e sem o tratamento de erro do client. Foi por aí que o endereço fixo
+se multiplicou. A regra barra `fetch`, `window.fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource` e imports de
+axios/ky/got/… em `web/src/` fora do client. Exemplos: `G13-a` (`fetch` numa página), `G13-b` (`XMLHttpRequest`).
+
+## Kits de verificação dos próprios gates
+
+| Kit | O que testa |
+|---|---|
+| `bash kit-gates/verificar.sh . "npm run gates"` | as 19 violações oficiais de G1–G10 |
+| `bash harness/kit-variacoes/verificar.sh . "npm run gates"` | 34 outras formas de escrever G1–G10 (import de tipo, dinâmico, `require`, `process` desestruturado, `import.meta['env']`, ciclo só de tipo, devDependency sem uso…) |
+| `bash harness/kit-regras-proprias/verificar.sh . "npm run gates"` | exemplos das regras próprias G11–G13 |
+
+Rode os três depois de mexer em `eslint.config.mjs`, `harness/eslint-plugin-balcao.mjs`,
+`.dependency-cruiser.cjs`, `api/knip.json`, `web/knip.json`, nos `tsconfig*.json` ou em `scripts/gates.mjs`.

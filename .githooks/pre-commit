@@ -9,9 +9,11 @@
 #
 # Os gates olham a árvore de trabalho inteira (não só o que está no stage).
 cd "$(git rev-parse --show-toplevel)" || exit 1
-echo "[pre-commit] rodando os gates (tipos, lint, testes e regras)..."
-if ! node scripts/gates.mjs; then
+echo "[pre-commit] rodando os gates (npm run gates: tipos, lint, testes e regras)..."
+if ! out=$(node scripts/gates.mjs 2>&1); then
+  echo "$out"
   echo ""
   echo "[pre-commit] commit BLOQUEADO: corrija as violações acima (como corrigir: docs/gates.md)."
   exit 1
 fi
+echo "[pre-commit] gates ok."

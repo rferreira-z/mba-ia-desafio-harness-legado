@@ -30,7 +30,7 @@ front React + Vite (`web/`). Este arquivo é o índice; o detalhe está em `docs
 
 - `api/src/http/` → só `services/`, `domain/`, `config/`. Nunca `repositories/` nem `@prisma/client` (G4).
 - `api/src/services/` → `domain/`, `repositories/` (interfaces), `integrations/`. Nunca express, multer nem `http/` (G6).
-  Erros de regra de negócio são `DomainError` (`api/src/domain/errors.ts`); o status HTTP é decidido em `http/errors.ts`.
+  Erros de regra de negócio são `DomainError` (`api/src/domain/errors.ts`); o status HTTP é decidido em `api/src/http/errors.ts`.
 - `process.env` só em `api/src/config/`; `import.meta.env` só em `web/src/config/` (G5). Nada de host/URL/`/tmp` fixo fora de config (G11).
 - `openai` só em `api/src/integrations/` (G7). `@prisma/client` só em `api/src/repositories/` (G12).
 - `web/` nunca importa de `api/`, nem tipo (G8). No front, HTTP só via `web/src/api/client.ts` (G13).
@@ -39,7 +39,8 @@ front React + Vite (`web/`). Este arquivo é o índice; o detalhe está em `docs
 
 ## Antes de dizer que terminou
 
-1. `npm run gates` passa (o hook de pre-commit roda o mesmo comando e bloqueia o commit).
+1. `npm run gates` passa (o hook `.githooks/pre-commit` roda o mesmo e bloqueia o commit).
+   Mexeu na config de um gate? Rode também os kits listados em `docs/gates.md`.
 2. Mexeu em rota, serviço ou repositório? Rode a caixa-preta: a API HTTP não pode mudar (rotas, corpos, status, códigos).
 3. Testes unitários ficam ao lado do código: `api/src/**/*.test.ts`, sem banco.
 
