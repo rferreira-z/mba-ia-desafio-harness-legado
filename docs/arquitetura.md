@@ -38,7 +38,12 @@ main.ts / jobs/ ──► container.ts ──► services/ ──► repositorie
 
 ```
 config/      única leitura de import.meta.env (URL da API).
-api/         client.ts é o único que faz HTTP (fetch); os demais módulos (auth, tickets, stats) usam o client.
+api/         client.ts é o único que faz HTTP (fetch); os demais módulos (auth, tickets, stats) usam o client:
+             - apiFetch<T>(path, init): JSON; só manda Authorization se houver token; erro vira ApiError
+               com a mensagem da API; 401 com token limpa a sessão.
+             - apiRequest(path, init): Response crua (upload multipart, download de anexo). Manda SEMPRE
+               `Authorization: Bearer <token>` (sem token vira "Bearer null" → a API responde "Token inválido",
+               mensagem que a tela mostra). Não "conserte" isso: muda o texto exibido ao usuário.
 domain/      tipos do front (espelham o JSON da API; não importe de api/).
 components/  componentes compartilhados.
 pages/       telas (rotas do react-router em main.tsx).

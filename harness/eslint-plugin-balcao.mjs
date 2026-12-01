@@ -135,7 +135,7 @@ const httpSoNoCliente = {
     docs: { description: 'Chamadas HTTP do front só em web/src/api/client.ts (G13)' },
     schema: [],
     messages: {
-      http: 'G13: chamada HTTP ({{what}}) fora de web/src/api/client.ts. Use apiFetch/apiFetchBlob do client.',
+      http: 'G13: chamada HTTP ({{what}}) fora de web/src/api/client.ts. Use apiFetch (JSON) ou apiRequest (Response crua) de web/src/api/client.ts.',
     },
   },
   create(context) {
