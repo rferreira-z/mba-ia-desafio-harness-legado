@@ -48,6 +48,15 @@ Balcão no ar — cópia <pasta>-<hash>
 Variáveis exportadas no seu shell com o mesmo nome das do `.env` (ex.: `PORT`, `DATABASE_URL`) são removidas
 do ambiente dos processos filhos, para que uma cópia não herde a configuração de outra.
 
+## Segunda cópia (worktree)
+
+```bash
+git worktree add ../copia-b && cd ../copia-b && npm run up    # outra cópia, outras portas/banco/anexos
+npm run down -- --limpar && cd - && git worktree remove --force ../copia-b   # para descartá-la
+```
+
+O `--force` é necessário porque a worktree tem `node_modules/` e `.balcao/` (ignorados pelo Git).
+
 ## Arquivos gerados (todos ignorados pelo Git)
 
 - `.balcao/estado.json` — portas, pids e identidade da cópia.

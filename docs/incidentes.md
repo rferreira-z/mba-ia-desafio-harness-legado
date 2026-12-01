@@ -15,7 +15,7 @@ harness que impede a repetição. `git show --stat <hash>` mostra a mudança.
   `.dependency-cruiser.cjs` explicando a armadilha; a seção "Detalhes que pegam" do `docs/gates.md` registra o
   caso e manda rodar os kits a cada mudança de configuração; o `harness/kit-variacoes/` cobre imports de pacote
   (tipo, `require`, subcaminho `openai/resources`, `@prisma/client/runtime`).
-- **Commits:** `c18fc5b` (configuração corrigida e comentada), `fcd94a8` (docs/gates.md), `2bcf713` (kit de variações).
+- **Commits:** `c18fc5b` (o erro foi pego antes do primeiro commit dos gates; esse commit já traz a configuração corrigida e o comentário de alerta), `fcd94a8` (docs/gates.md), `2bcf713` (kit de variações).
 
 ## 2. Documentação prometia um hook que não existia
 
@@ -48,7 +48,7 @@ harness que impede a repetição. `git show --stat <hash>` mostra a mudança.
   repositório. O `git status` passou a mostrar `?? .claude/`, e um `git add -A` teria versionado a cópia inteira.
   O kit-gates se recusa a rodar com o status sujo.
 - **Mudança no harness:** `.claude/worktrees/` entrou no `.gitignore`.
-- **Commit:** `fdea098`.
+- **Commit:** `fdea098` (commit do refactor da API; a mudança de harness é o trecho do `.gitignore`: `git show fdea098 -- .gitignore`).
 
 ## Observação: worktree criada a partir do commit errado
 
