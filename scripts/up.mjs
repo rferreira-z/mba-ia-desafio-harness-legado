@@ -1,8 +1,7 @@
 // Sobe o Balcão inteiro (Postgres, migrations, seed, API, worker e front) para ESTA cópia.
 // Idempotente: rodar de novo sem derrubar reinicia os processos desta cópia e mantém portas e dados.
 // Uso: npm run up
-import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, openSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 import { spawn, spawnSync } from 'node:child_process'
 import {
@@ -14,6 +13,7 @@ import {
   UPLOAD_DIR,
   compose,
   composeOutput,
+  ensureDeps,
   fail,
   isAlive,
   log,
@@ -40,18 +40,6 @@ function checkPrereqs() {
   if (docker.status !== 0) fail('Docker não está respondendo. Abra o Docker e rode de novo.')
   const composeV = spawnSync('docker', ['compose', 'version'], { encoding: 'utf8' })
   if (composeV.status !== 0) fail('`docker compose` (v2) não encontrado.')
-}
-
-// npm ci só quando o package-lock.json mudou desde a última instalação (respeita o lockfile como está).
-function installDeps(dir) {
-  const lock = path.join(dir, 'package-lock.json')
-  if (!existsSync(lock)) return
-  const stamp = path.join(dir, 'node_modules', '.balcao-lock-hash')
-  const hash = createHash('sha1').update(readFileSync(lock)).update(process.version).digest('hex')
-  if (existsSync(stamp) && readFileSync(stamp, 'utf8') === hash) return
-  log(`instalando dependências em ${path.relative(ROOT, dir) || '.'} (npm ci)...`)
-  run('npm', ['ci', '--no-audit', '--no-fund', '--loglevel=error'], { cwd: dir })
-  writeFileSync(stamp, hash)
 }
 
 // Ambiente dos processos filhos: sem as variáveis que os .env desta cópia definem,
@@ -139,9 +127,7 @@ async function main() {
   mergeEnvFile(WEB_ENV, { WEB_PORT: state.webPort, VITE_API_URL: apiUrl })
 
   // 4. Dependências.
-  installDeps(ROOT)
-  installDeps(API_DIR)
-  installDeps(WEB_DIR)
+  await ensureDeps()
 
   // 5. Banco desta cópia: um container Postgres próprio (projeto compose balcao-<copia>).
   log(`subindo Postgres (${COMPOSE_PROJECT}) na porta ${state.dbPort}...`)

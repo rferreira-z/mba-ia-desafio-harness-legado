@@ -209,3 +209,31 @@ export function readEnvFile(file) {
   }
   return out
 }
+
+// ---------- dependências ----------
+
+// npm ci só quando o package-lock.json mudou desde a última instalação (respeita o lockfile como está;
+// npm install reescreveria metadados do lock).
+function installDeps(dir, quiet) {
+  const lock = path.join(dir, 'package-lock.json')
+  if (!existsSync(lock)) return
+  const stamp = path.join(dir, 'node_modules', '.balcao-lock-hash')
+  const hash = createHash('sha1').update(readFileSync(lock)).update(process.version).digest('hex')
+  if (existsSync(stamp) && readFileSync(stamp, 'utf8') === hash) return
+  ;(quiet ? console.error : console.log)(`[balcao] instalando dependências em ${path.relative(ROOT, dir) || '.'} (npm ci)...`)
+  run('npm', ['ci', '--no-audit', '--no-fund', '--loglevel=error'], { cwd: dir, stdio: ['ignore', quiet ? 'ignore' : 'inherit', 'inherit'] })
+  writeFileSync(stamp, hash)
+}
+
+// Raiz (ferramentas dos gates), api/ e web/; gera o Prisma Client se ainda não existe.
+export async function ensureDeps({ quiet = false } = {}) {
+  for (const dir of [ROOT, path.join(ROOT, 'api'), path.join(ROOT, 'web')]) installDeps(dir, quiet)
+  const generated = path.join(ROOT, 'api', 'node_modules', '.prisma', 'client', 'index.d.ts')
+  if (!existsSync(generated)) {
+    run('npx', ['prisma', 'generate'], {
+      cwd: path.join(ROOT, 'api'),
+      env: { ...process.env, PRISMA_HIDE_UPDATE_MESSAGE: '1' },
+      stdio: ['ignore', 'ignore', 'inherit'],
+    })
+  }
+}
