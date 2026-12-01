@@ -1,0 +1,12 @@
+{
+  "name": "balcao",
+  "private": true,
+  "description": "Harness do Balcão: subida, derrubada e gates de cada cópia (worktree).",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "up": "node scripts/up.mjs",
+    "down": "node scripts/down.mjs"
+  }
+}
