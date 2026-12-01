@@ -6,7 +6,7 @@ export type TicketCategory = 'billing' | 'technical' | 'account' | 'other'
 
 export type TicketPriority = 'low' | 'medium' | 'high' | 'urgent'
 
-export type TriageStatus = 'pending' | 'done' | 'failed'
+type TriageStatus = 'pending' | 'done' | 'failed'
 
 export const TICKET_STATUSES: TicketStatus[] = ['open', 'in_progress', 'resolved']
 export const TICKET_CATEGORIES: TicketCategory[] = ['billing', 'technical', 'account', 'other']
@@ -29,4 +29,53 @@ export interface Ticket {
 export interface CurrentUser {
   id: string
   role: Role
+}
+
+export interface User {
+  id: string
+  name: string
+  email: string
+  passwordHash: string
+  role: Role
+  createdAt: Date
+}
+
+interface ReplyAuthor {
+  id: string
+  name: string
+  role: Role
+}
+
+export interface Reply {
+  id: string
+  ticketId: string
+  authorId: string
+  body: string
+  createdAt: Date
+  author: ReplyAuthor
+}
+
+export interface Attachment {
+  id: string
+  ticketId: string
+  uploaderId: string
+  originalName: string
+  storedName: string
+  mimeType: string
+  sizeBytes: number
+  createdAt: Date
+}
+
+export type TicketWithDetails = Ticket & { replies: Reply[]; attachments: Attachment[] }
+
+// Arquivo recebido por upload, já sem nada de HTTP/multer.
+export interface UploadedFile {
+  originalName: string
+  mimeType: string
+  size: number
+  buffer: Uint8Array
+}
+
+export function formatTicketRef(ticket: { id: string; title: string }) {
+  return `#${ticket.id.slice(0, 8)} (${ticket.title})`
 }
